@@ -1,0 +1,18 @@
+@prefix pilot: <https://example.org/semantica-pilot#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+pilot:InformationSystem a owl:Class .
+pilot:BusinessProcess a owl:Class .
+pilot:Risk a owl:Class .
+pilot:Control a owl:Class .
+
+pilot:supports a owl:ObjectProperty ;
+    rdfs:domain pilot:InformationSystem ;
+    rdfs:range pilot:BusinessProcess .
+pilot:exposed_to a owl:ObjectProperty ;
+    rdfs:domain pilot:InformationSystem ;
+    rdfs:range pilot:Risk .
+pilot:mitigates a owl:ObjectProperty ;
+    rdfs:domain pilot:Control ;
+    rdfs:range pilot:Risk .
