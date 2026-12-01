@@ -1,0 +1,21 @@
+# WorkSafeBC context layer design plan
+
+## Goal and architecture
+
+Client agents send a prompt to a localhost FastAPI service and receive the original prompt augmented with cited WorkSafeBC evidence. A Python CLI builds a versioned knowledge base snapshot on disk. The API loads it into memory at startup and serves read-only requests. A terminal chatbot calls the API and sends the augmented prompt to OpenAI to generate a cited answer.
+
+OpenAI also handles extraction and automatic retrieval routing. Credentials come from the environment, and model IDs are configurable by role. Embeddings, storage, indexes, and retrieval run locally. Reuse the pinned Semantica HTML parser where it preserves page structure, OWL schema import and validation, ContextGraph, and FAISS VectorStore. The application owns site-specific cleanup, extraction instructions, explicit vector-to-graph seeding, and rank fusion.
+
+## Corpus and snapshots
+
+- Discover crawlable English public HTML on `worksafebc.com` and `www.worksafebc.com` through robots-permitted sitemaps and links. Canonicalize and deduplicate URLs, recheck redirect targets, and log inclusion, exclusion, and failure reasons. Exclude PDFs and their ASHX wrappers. Check content type and PDF signatures where extensions are inconclusive.
+- Preserve the canonical URL, title, headings, fetch time, content hash, and stable document and chunk IDs. Use a shared normalized document interface for future PDF, Markdown, DOCX, and text adapters.
+- Version a WorkSafeBC OWL ontology for actors, obligations, hazards, controls, and procedures. Supply allowed classes, predicates, and endpoint types to the extraction model. Require structured facts and exact source excerpts, then validate with Semantica's schema validator. Quarantine invalid or unverifiable facts and keep ambiguous identities separate.
+- Persist the normalized documents and chunks, graph, FAISS index, and a manifest containing the ontology version, embedding model and dimension, and artifact checksums. Publish only validated snapshots, load the active one on service restart, and retain the previous valid snapshot for rollback. Build the keyword index from saved chunks at startup.
+
+## Retrieval and API
+
+- `POST /v1/context` accepts `prompt`, optional `mode` (`auto`, `keyword`, `semantic`, `graph`, or `hybrid`), and optional `top_k` (default 5, maximum 20). The default mode is `auto`. The response contains `augmented_prompt`, `mode_used`, `snapshot_id`, and `evidence`. Evidence includes source URL, title, excerpt, chunk ID, and a typed graph path when applicable. `GET /health` reports snapshot readiness.
+- Use in-memory BM25 for keyword search, FAISS for semantic search, and typed traversal from explicit entity matches for graph mode. Hybrid uses reciprocal rank fusion across keyword and semantic results, then expands from linked top hits up to three hops. Deduplicate by chunk ID and preserve source evidence behind graph edges.
+- Explicit modes bypass the router. In auto mode, the model selects one retrieval mode from the prompt alone. Fall back to hybrid on timeout, invalid output, or provider failure and record the fallback.
+- Preserve the original prompt verbatim, append bounded and labeled excerpts as untrusted evidence, and return an empty evidence list when no results qualify. The demo generates cited answers or reports insufficient evidence.
