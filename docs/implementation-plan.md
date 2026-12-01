@@ -33,6 +33,8 @@ Pass `--ontology semantica_ke/ohs_vocabulary.ttl` to enable constrained extracti
 
 The first constrained runs used development sections 3.16 and 4.21 and ergonomics sections 4.47 and 4.48. Once results from those ergonomics sections inform a prompt change, treat the rerun as a regression check. Use fresh ergonomics passages for the next independent evaluation.
 
+Re-crawl the seed pages before running quote-aware validation. The crawler records `source_role` and `origin_section` on labeled quote chunks. Extraction retains the model's proposed label for review and uses the HTML-derived label for validation. The quote-aware run uses 3.16 and 4.21 for development and 4.49 and 4.50 for the fresh ergonomics sample.
+
 ```powershell
 rtk proxy .\.venv\Scripts\python.exe -m pip install -r requirements-win-py312.lock
 rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.ingestion --limit 10 --output .venv/worksafebc-sample

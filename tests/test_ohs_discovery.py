@@ -43,6 +43,19 @@ class OhsDiscoveryTest(unittest.TestCase):
         }])["reason"])
         self.assertIn("exceptions", check(exceptions=None)["reason"])
 
+        quoted = {**chunk, "source_role": "quoted_regulation", "origin_section": "4.21"}
+        row = review_record(
+            quoted, {**candidate, "source_role": None, "origin_section": "4.22"},
+            schema=schema, regulation_text=regulations,
+        )
+        self.assertEqual(row["status"], "needs_review")
+        self.assertEqual((row["source_role"], row["origin_section"]), ("quoted_regulation", "4.21"))
+        self.assertIsNone(row["candidate"]["source_role"])
+        explanation = {**chunk, "source_role": "guidance"}
+        self.assertIn("cannot establish", review_record(
+            explanation, candidate, schema=schema, regulation_text=regulations
+        )["reason"])
+
     def test_draft_ontology_imports_with_directional_constraints(self):
         path = Path(__file__).resolve().parents[1] / "semantica_ke" / "ohs_vocabulary.ttl"
         schema = ExtractionSchema.from_owl(str(path), format="turtle")

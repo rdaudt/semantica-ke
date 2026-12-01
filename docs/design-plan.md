@@ -17,7 +17,7 @@ OpenAI also handles extraction and automatic retrieval routing. Credentials come
 
 ## Initial OHS ontology
 
-Develop the first ontology from English HTML in WorkSafeBC's OHS Regulation Parts 3 and 4 and the matching OHS Guidelines. Preserve source type, provision or guideline identifier, canonical URL, heading, and exact excerpt. Keep quoted regulation in a guideline linked to its regulation provision. Treat the surrounding guideline explanation as guidance.
+Develop the first ontology from English HTML in WorkSafeBC's OHS Regulation Parts 3 and 4 and the matching OHS Guidelines. Preserve source type, provision or guideline identifier, canonical URL, heading, and exact excerpt. Separate explicitly labeled regulatory blockquotes from the surrounding guideline text. Record the originating provision number from the quote introduction and verify that the excerpt appears in the originating provision before promoting it. Treat surrounding guideline text as guidance.
 
 Start with candidate concepts for workplace roles, obligations, rights, hazards, controls, procedures, and source provisions. Represent a rule as a node so its actor, action, conditions, exceptions, and evidence stay together. Review candidate concepts against the source before adding them to the versioned OWL vocabulary. Explicitly preserve conditional and negative statements. Quarantine claims whose evidence, source authority, or required qualifications cannot be verified.
 

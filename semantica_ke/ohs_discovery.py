@@ -66,6 +66,11 @@ def discover(session, chunk, model, key, schema=None):
             "Do not extract a subsection if its conditions or exceptions continue outside the chunk. "
             "Flag unsupported concepts in proposed_concepts without inventing new relationships."
         )
+        if chunk.get("source_role"):
+            prompt += (
+                f" Ingestion identified this chunk as {chunk['source_role']}. "
+                "Use that source_role for every candidate from this chunk."
+            )
     response = session.post(
         "https://api.openai.com/v1/chat/completions",
         headers={"Authorization": f"Bearer {key}"},
@@ -142,12 +147,23 @@ def review_record(chunk, candidate, *, schema=None, regulation_text=None):
     if not isinstance(evidence, str) or not evidence.strip() or evidence not in chunk["text"]:
         reason = "evidence is absent from source chunk"
     else:
-        reason = _constraint_reason(chunk, candidate, schema, regulation_text or {}) if schema else None
+        if chunk.get("source_role"):
+            # Authority comes from the page markup. Keep the model's original
+            # label in the candidate for evaluation and auditing.
+            effective = {**candidate, "source_role": chunk["source_role"],
+                         "origin_section": chunk.get("origin_section")}
+        else:
+            effective = candidate
+        reason = _constraint_reason(chunk, effective, schema, regulation_text or {}) if schema else None
     return {
         "chunk_id": chunk["chunk_id"],
         "url": chunk["url"],
         "section": chunk["section"],
         "source_type": chunk["source_type"],
+        "source_role": chunk.get("source_role") or (
+            candidate.get("source_role") if isinstance(candidate, dict) else None
+        ),
+        "origin_section": chunk.get("origin_section"),
         "status": "rejected" if reason else "needs_review",
         "reason": reason,
         "candidate": candidate,
@@ -184,15 +200,17 @@ def main():
             regulation_text.setdefault(chunk["section"], []).append(chunk["text"])
     if args.section:
         chunks = [chunk for chunk in chunks if chunk["section"].removeprefix("G") in args.section]
-    # Choose one chunk per page before sampling additional chunks from any page.
-    first_by_url = {}
+    # Sample each provision and authority separately before revisiting a group.
+    chunks.sort(key=lambda chunk: (chunk.get("source_role") == "guidance", -len(chunk["text"])))
+    first_by_group = {}
     rest = []
     for chunk in chunks:
-        if chunk["url"] in first_by_url:
+        group = (chunk["url"], chunk["section"], chunk.get("source_role"))
+        if group in first_by_group:
             rest.append(chunk)
         else:
-            first_by_url[chunk["url"]] = chunk
-    sample = (list(first_by_url.values()) + rest)[:args.limit]
+            first_by_group[group] = chunk
+    sample = (list(first_by_group.values()) + rest)[:args.limit]
     if not sample:
         parser.error("No matching chunks found")
     records = []

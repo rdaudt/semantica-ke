@@ -30,6 +30,8 @@ class Chunk:
     chunk_id: str
     heading: str
     text: str
+    source_role: str | None = None
+    origin_section: str | None = None
 
 
 @dataclass(frozen=True)
@@ -85,29 +87,42 @@ def parse_page(url: str, body: bytes, fetched_at: str) -> Document | None:
     for element in main.select("nav, footer, script, style, aside, [hidden]"):
         element.decompose()
     document_id = _digest(url)
+    path = urlsplit(url).path
+    guideline = "/ohs-guidelines/" in path
+    default_role = "guidance" if guideline else None
     sections = []
     heading = title
     paragraphs = []
     for element in main.select("h1,h2,h3,h4,h5,h6,p,li,tr,pre,blockquote"):
         if element.name.startswith("h"):
-            sections.append((heading, " ".join(paragraphs)))
+            sections.append((heading, " ".join(paragraphs), default_role, None))
             heading = element.get_text(" ", strip=True)
             paragraphs = []
         elif not element.find_parent(["p", "li", "tr", "pre", "blockquote"]):
+            if guideline and element.name == "blockquote" and paragraphs:
+                introduction = paragraphs[-1]
+                references = re.findall(r"\b\d+\.\d+(?:\.\d+)?\b", introduction)
+                if introduction.casefold().startswith("regulatory excerpt") and len(set(references)) == 1:
+                    paragraphs.pop()
+                    sections.append((heading, " ".join(paragraphs), default_role, None))
+                    sections.append((heading, element.get_text(" ", strip=True),
+                                     "quoted_regulation", references[0]))
+                    paragraphs = []
+                    continue
             paragraphs.append(element.get_text(" ", strip=True))
-    sections.append((heading, " ".join(paragraphs)))
-    if not any(text.strip() for _, text in sections):
-        sections = [(heading, HTMLParser().extract_text(str(main)))]
+    sections.append((heading, " ".join(paragraphs), default_role, None))
+    if not any(text.strip() for _, text, _, _ in sections):
+        sections = [(heading, HTMLParser().extract_text(str(main)), default_role, None)]
     chunks = []
-    for section_heading, text in sections:
+    for section_heading, text, role, origin in sections:
         words = text.split()
         # Keep a regulation provision and all its nested qualifications together.
-        provision = "/ohs-regulation/" in urlsplit(url).path and re.match(r"^\d+\.\d+", section_heading)
-        size = max(1, len(words)) if provision else 180
+        provision = "/ohs-regulation/" in path and re.match(r"^\d+\.\d+", section_heading)
+        size = max(1, len(words)) if provision or origin else 180
         for offset in range(0, len(words), size):
             chunk_text = " ".join(words[offset:offset + size])
-            chunk_id = _digest(json.dumps([document_id, len(chunks), section_heading, chunk_text]))
-            chunks.append(Chunk(chunk_id, section_heading, chunk_text))
+            chunk_id = _digest(json.dumps([document_id, len(chunks), section_heading, chunk_text, role, origin]))
+            chunks.append(Chunk(chunk_id, section_heading, chunk_text, role, origin))
     if not chunks:
         return None
     content_hash = _digest(json.dumps([title, [asdict(chunk) for chunk in chunks]]))

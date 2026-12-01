@@ -13,6 +13,17 @@ def response(body=b"", status=200, **headers):
 
 
 class IngestionTest(unittest.TestCase):
+    def test_guideline_keeps_regulatory_excerpt_separate_from_guidance(self):
+        body = b"""<main><h6>G4.21 Working alone</h6>
+          <p><strong>Regulatory excerpt</strong><br>Section 4.21 of the OHS Regulation states:</p>
+          <blockquote><p>The employer must record checks.</p></blockquote>
+          <p>Consider using a call-in system.</p></main>"""
+        url = ROOT + "/en/ohs-guidelines/guidelines-part-04"
+        document = parse_page(url, body, "now")
+        quote, guidance = document.chunks
+        self.assertEqual((quote.source_role, quote.origin_section), ("quoted_regulation", "4.21"))
+        self.assertEqual(quote.text, "The employer must record checks.")
+        self.assertEqual((guidance.source_role, guidance.origin_section), ("guidance", None))
     def test_ohs_provision_preserves_qualifications_beyond_normal_chunk_size(self):
         body = ("<main><h6>3.16 Basic requirements</h6><p>"
                 + "condition " * 185 + "unless an exception applies.</p>"
