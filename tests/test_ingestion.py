@@ -13,6 +13,28 @@ def response(body=b"", status=200, **headers):
 
 
 class IngestionTest(unittest.TestCase):
+    def test_ohs_provision_preserves_qualifications_beyond_normal_chunk_size(self):
+        body = ("<main><h6>3.16 Basic requirements</h6><p>"
+                + "condition " * 185 + "unless an exception applies.</p>"
+                + "<h6>3.17 Next requirement</h6><p>Other rule.</p></main>")
+        url = ROOT + "/en/ohs-regulation/part-03"
+        document = parse_page(url, body.encode(), "now")
+        self.assertEqual(len(document.chunks), 2)
+        self.assertTrue(document.chunks[0].text.endswith("unless an exception applies."))
+        self.assertEqual(document.chunks[1].heading, "3.17 Next requirement")
+
+    def test_seeded_crawl_does_not_follow_links_or_sitemaps(self):
+        session = Mock()
+        session.get.side_effect = [
+            response(b"User-agent: *\nSitemap: https://www.worksafebc.com/sitemap.xml\n"),
+            response(b'<main><p>Sample</p><a href="/en/other">Other</a></main>',
+                     **{"Content-Type": "text/html"}),
+        ]
+        documents, ledger = Crawler(session, delay=0).crawl(4, seeds=[ROOT + "/en/sample"])
+        self.assertEqual([doc.url for doc in documents], [ROOT + "/en/sample"])
+        self.assertEqual(len(ledger), 1)
+        self.assertEqual(session.get.call_count, 2)
+
     def test_canonical_urls(self):
         self.assertEqual(
             canonical_url("http://worksafebc.com/en/claims?utm_source=x&section=2#top"),

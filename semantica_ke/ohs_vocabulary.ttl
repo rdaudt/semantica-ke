@@ -1,0 +1,33 @@
+@prefix ohs: <https://example.org/semantica-ke/ohs/v0.1#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://example.org/semantica-ke/ohs/v0.1> a owl:Ontology ;
+    owl:versionInfo "0.1-draft" .
+
+ohs:Statement a owl:Class .
+ohs:WorkplaceRole a owl:Class .
+ohs:Action a owl:Class .
+ohs:Hazard a owl:Class .
+ohs:Control a owl:Class .
+ohs:Procedure a owl:Class .
+ohs:Condition a owl:Class .
+ohs:Exception a owl:Class .
+ohs:Provision a owl:Class .
+
+ohs:hasActor a owl:ObjectProperty ;
+    rdfs:domain ohs:Statement ; rdfs:range ohs:WorkplaceRole .
+ohs:hasAction a owl:ObjectProperty ;
+    rdfs:domain ohs:Statement ; rdfs:range ohs:Action .
+ohs:hasCondition a owl:ObjectProperty ;
+    rdfs:domain ohs:Statement ; rdfs:range ohs:Condition .
+ohs:hasException a owl:ObjectProperty ;
+    rdfs:domain ohs:Statement ; rdfs:range ohs:Exception .
+ohs:addressesHazard a owl:ObjectProperty ;
+    rdfs:domain ohs:Action ; rdfs:range ohs:Hazard .
+ohs:usesControl a owl:ObjectProperty ;
+    rdfs:domain ohs:Action ; rdfs:range ohs:Control .
+ohs:partOfProcedure a owl:ObjectProperty ;
+    rdfs:domain ohs:Action ; rdfs:range ohs:Procedure .
+ohs:citesProvision a owl:ObjectProperty ;
+    rdfs:domain ohs:Statement ; rdfs:range ohs:Provision .

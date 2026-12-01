@@ -11,7 +11,27 @@ The [design plan](design-plan.md) defines the service and its interfaces. MVP1 i
 | **4. Demo and accept MVP1** | Add the terminal chatbot. Evaluate 30–50 English pages across regulations or policy, claims guidance, and prevention. Manually review 100–200 representative facts and 30–50 lookup, paraphrase, multi-hop, and insufficient-evidence questions. | Report per-mode evidence recall@5, latency, router decisions, and representative misses. Require accepted facts to pass schema validation and resolve to source excerpts. Demonstrate a cited chatbot answer after a fresh snapshot load. |
 | **5. Ingest the full eligible site** | Run the pipeline across the discoverable English main-site corpus and publish an expanded snapshot. | Account for every discovered URL. Report fetch and parse failures separately from intentional exclusions. Verify restart, memory use, and retrieval on the expanded snapshot. |
 
+## Stage 2A — Develop the OHS ontology
+
+1. Add a seeded ingestion mode for the four canonical English HTML pages covering OHS Regulation Parts 3 and 4 and their matching guidelines. Keep the crawl ledger and existing PDF and ASHX exclusions. Preserve section identifiers and subsection boundaries. Select Part 3 passages on refusal of unsafe work and first aid, and Part 4 passages on working alone and ergonomics. Hold out ergonomics passages and their matching guidance during ontology development.
+2. Run a discovery pass with OpenAI on the development passages. Request structured candidate concepts and relationships with evidence excerpts and source identifiers. Save this output as review material. Review it against the source and use the recurring, evidenced concepts to define the first OWL vocabulary.
+3. Re-run extraction with the OWL vocabulary in the prompt. Use Semantica's schema validator for allowed types and relationships. Validate excerpt membership, source type, modality, and recorded qualifications before promotion. Keep rejected and ambiguous candidates with a reason. Resolve cross-references only where the target is known and preserve references to provisions outside the sample.
+4. Verify the vocabulary and extraction on the held-out passages. Review 20–30 candidate facts across the two source types, including conditions, exceptions, and repeated regulatory quotations. Require each accepted fact to resolve to its source excerpt. Report acceptance, rejection, and schema gaps. Include fixtures for wrong actor, omitted exception, invented excerpt, and a guideline incorrectly promoted to an obligation.
+5. Use the reviewed ontology and validated output as inputs to Stage 2 snapshot generation. Keep exploratory outputs in a separate local working directory until a complete run is ready to publish.
+
 ## Run a bounded HTML crawl
+
+For the OHS sample, pass `--seed` once per regulation or guideline URL. Seeded runs fetch only the supplied pages and check robots rules before fetching. To generate a bounded discovery review file from the four-page output:
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.ohs_discovery --documents .venv/ohs-sample/documents.jsonl --output .venv/ohs-sample/discovery.jsonl --model gpt-4.1-mini --limit 4
+```
+
+Discovery reads the local OpenAI key, submits selected development chunks only, and labels exact matches as needing review. Use a new output filename for each run. The draft vocabulary is in `semantica_ke/ohs_vocabulary.ttl`.
+
+Pass `--ontology semantica_ke/ohs_vocabulary.ttl` to enable constrained extraction. Use repeated `--section` arguments to select provisions. Add `--holdout` for ergonomics evaluation against the same ontology. The output records exact excerpt checks, schema violations, and authority checks. A quoted regulation must resolve to the originating provision in the selected corpus split. Records that pass these checks still require review for actor attribution and omitted qualifications.
+
+The first constrained runs used development sections 3.16 and 4.21 and ergonomics sections 4.47 and 4.48. Once results from those ergonomics sections inform a prompt change, treat the rerun as a regression check. Use fresh ergonomics passages for the next independent evaluation.
 
 ```powershell
 rtk proxy .\.venv\Scripts\python.exe -m pip install -r requirements-win-py312.lock

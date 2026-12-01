@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import time
 from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -74,13 +75,13 @@ def canonical_url(url: str, *, sitemap: bool = False) -> str | None:
 
 
 def parse_page(url: str, body: bytes, fetched_at: str) -> Document | None:
-    soup = BeautifulSoup(body, "html.parser")
+    soup = BeautifulSoup(body, "lxml")
     language = str(soup.html.get("lang", "")) if soup.html else ""
     if language and language.lower().split("-")[0] != "en":
         return None
     title = soup.title.get_text(" ", strip=True) if soup.title else url
     links = tuple(dict.fromkeys(urljoin(url, anchor["href"]) for anchor in soup.select("a[href]")))
-    main = soup.select_one("main, [role=main], article") or soup.body or soup
+    main = soup.select_one(".ohs_content") or soup.select_one("main, [role=main], article") or soup.body or soup
     for element in main.select("nav, footer, script, style, aside, [hidden]"):
         element.decompose()
     document_id = _digest(url)
@@ -100,8 +101,11 @@ def parse_page(url: str, body: bytes, fetched_at: str) -> Document | None:
     chunks = []
     for section_heading, text in sections:
         words = text.split()
-        for offset in range(0, len(words), 180):
-            chunk_text = " ".join(words[offset:offset + 180])
+        # Keep a regulation provision and all its nested qualifications together.
+        provision = "/ohs-regulation/" in urlsplit(url).path and re.match(r"^\d+\.\d+", section_heading)
+        size = max(1, len(words)) if provision else 180
+        for offset in range(0, len(words), size):
+            chunk_text = " ".join(words[offset:offset + size])
             chunk_id = _digest(json.dumps([document_id, len(chunks), section_heading, chunk_text]))
             chunks.append(Chunk(chunk_id, section_heading, chunk_text))
     if not chunks:
@@ -157,11 +161,12 @@ class Crawler:
                 return url, bytes(body)
         raise CrawlError("too many redirects")
 
-    def crawl(self, limit: int):
+    def crawl(self, limit: int, *, seeds: list[str] | None = None):
         _, body = self.fetch(ROOT + "/robots.txt", robots=True)
         self.robots.parse(body.decode("utf-8", errors="replace").splitlines())
-        queue = deque([(ROOT + "/en", False)])
-        queue.extend((url, True) for url in self.robots.site_maps() or [ROOT + "/sitemap.xml"])
+        queue = deque((url, False) for url in (seeds if seeds is not None else [ROOT + "/en"]))
+        if seeds is None:
+            queue.extend((url, True) for url in self.robots.site_maps() or [ROOT + "/sitemap.xml"])
         seen = set()
         documents = {}
         ledger = []
@@ -199,7 +204,8 @@ class Crawler:
                 if document is None:
                     ledger.append({"url": url, "status": "excluded", "reason": "no English content"})
                     continue
-                queue.extend((link, False) for link in document.links)
+                if seeds is None:
+                    queue.extend((link, False) for link in document.links)
                 status = "duplicate" if final_url in documents else "included"
                 documents.setdefault(final_url, document)
                 ledger.append({"url": url, "status": status, "final_url": final_url})
@@ -214,11 +220,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=10, help="Maximum page fetch attempts")
+    parser.add_argument("--seed", action="append", help="Fetch only these URLs, without following links")
     args = parser.parse_args()
     if args.limit < 1:
         parser.error("--limit must be positive")
     with requests.Session() as session:
-        documents, ledger = Crawler(session).crawl(args.limit)
+        documents, ledger = Crawler(session).crawl(args.limit, seeds=args.seed)
     args.output.mkdir(parents=True, exist_ok=True)
     for name, records in (("documents", map(asdict, documents)), ("crawl-ledger", ledger)):
         with (args.output / (name + ".jsonl")).open("w", encoding="utf-8") as output:
