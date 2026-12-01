@@ -6,10 +6,19 @@ The [design plan](design-plan.md) defines the service and its interfaces. MVP1 i
 |---|---|---|
 | **0. Establish the baseline** | Save both plans. Retain the Windows Python 3.12 environment and the existing Semantica pin. | Check local and remote branches for unmerged work before creating a feature branch. Verify the five baseline smoke tests and `pip check`. |
 | **1. Discover and parse HTML** | Implement crawl discovery, a crawl ledger, the normalized HTML adapter, and deterministic chunking. | Test robots exclusions, redirects, duplicates, English filtering, PDF and ASHX exclusions, and malformed HTML. Confirm readable text and preserved headings in a bounded live sample. |
-| **2. Extract facts and publish snapshots** | Implement the pilot OWL ontology, OpenAI extraction, schema and evidence validation, local embeddings, and graph and FAISS persistence. | Reject invalid predicates, incompatible endpoints, and absent excerpts. Round-trip a snapshot through service restart. An interrupted build leaves the prior snapshot usable. |
+| **2. Extract facts and publish snapshots** | Implement the pilot OWL ontology, OpenAI extraction, schema and evidence validation, and local embeddings. Publish the input corpus, knowledge base artifacts, and run report under `D:\wsbc-website-kb\last-pipeline-run`, and archive the previous run under `previous-pipeline-runs`. Define the report format separately. | Reject invalid predicates, incompatible endpoints, and absent excerpts. Verify first publication, archival on a second successful run, and recovery from interrupted publication. Verify that the API loads from `last-pipeline-run\knowledge-base` on restart. |
 | **3. Serve retrieval** | Implement keyword, semantic, graph, and hybrid modes, automatic routing, evidence assembly, and FastAPI endpoints. | Verify exact lookup, paraphrase, multi-hop retrieval, empty results, explicit mode bypass, router fallback, and stable citations. Verify that a semantic hit leads to additional evidence through graph expansion. |
 | **4. Demo and accept MVP1** | Add the terminal chatbot. Evaluate 30–50 English pages across regulations or policy, claims guidance, and prevention. Manually review 100–200 representative facts and 30–50 lookup, paraphrase, multi-hop, and insufficient-evidence questions. | Report per-mode evidence recall@5, latency, router decisions, and representative misses. Require accepted facts to pass schema validation and resolve to source excerpts. Demonstrate a cited chatbot answer after a fresh snapshot load. |
 | **5. Ingest the full eligible site** | Run the pipeline across the discoverable English main-site corpus and publish an expanded snapshot. | Account for every discovered URL. Report fetch and parse failures separately from intentional exclusions. Verify restart, memory use, and retrieval on the expanded snapshot. |
+
+## Run a bounded HTML crawl
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -m pip install -r requirements-win-py312.lock
+rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.ingestion --limit 10 --output .venv/worksafebc-sample
+```
+
+The output directory receives `documents.jsonl` and `crawl-ledger.jsonl`. The limit counts page fetch attempts. Sitemap discovery continues so the ledger can record eligible pages deferred by the limit. For this adapter, English pages are discovered under `/en`. All ASHX URLs are excluded before fetching.
 
 ## Later releases
 
