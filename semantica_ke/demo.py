@@ -74,15 +74,22 @@ def answer_question(session, base_url, prompt, mode, top_k, key, model):
             or any(type(index) is not int or not 1 <= index <= len(evidence) for index in numbers)
         ):
             return result
-        citations.update(dict.fromkeys(numbers))
-        markers = " ".join(f"[{index}]" for index in dict.fromkeys(numbers))
+        display_numbers = {}
+        for index in numbers:
+            source = evidence[index - 1]
+            identity = (source["url"], source.get("section"))
+            if identity not in citations:
+                citations[identity] = {
+                    "citation": len(citations) + 1,
+                    "url": source["url"],
+                    "title": source["title"],
+                    "section": source.get("section"),
+                }
+            display_numbers[citations[identity]["citation"]] = None
+        markers = " ".join(f"[{index}]" for index in display_numbers)
         lines.append(f"{text.strip()} {markers}")
     result["answer"] = "\n".join(lines)
-    result["sources"] = [
-        {"citation": index, "url": evidence[index - 1]["url"],
-         "title": evidence[index - 1]["title"], "section": evidence[index - 1].get("section")}
-        for index in citations
-    ]
+    result["sources"] = list(citations.values())
     return result
 
 

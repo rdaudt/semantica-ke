@@ -56,6 +56,8 @@ The snapshot uses local BGE small embeddings, Semantica ContextGraph, and FAISS.
 
 ## Run the local context API
 
+See the [Context API reference](context-api.md) for endpoint schemas, examples, and configuration.
+
 ```powershell
 rtk proxy .\.venv\Scripts\python.exe -B -m uvicorn semantica_ke.context_api:app --host 127.0.0.1 --port 8000
 ```
