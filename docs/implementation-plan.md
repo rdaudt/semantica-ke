@@ -83,6 +83,12 @@ Omit the question to start an interactive session. The demo uses `OPENAI_API_KEY
 
 Add `--compare` to show a second answer for each question. The demo prints the grounded response first, then sends the original question directly to the same OpenAI model and prints the reply under **Without retrieved context**.
 
+Use `--format html` with a single question to write a self-contained report to stdout. Text is the default and supports interactive sessions. The HTML report also supports `--compare`.
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.demo --format html --compare "What does WorkSafeBC require for working alone?" > answer.html
+```
+
 The six-question pilot set covers lookup, paraphrase, a comparison requiring two passages, and a question outside the corpus. It matches expected provisions and excerpt phrases against five retrieved chunks. It reports per-case misses, latency, routing, and graph hops. The outside-corpus case is excluded from recall and is tracked separately. This pilot uses the current four-page snapshot. Stage 4 acceptance requires the larger reviewed corpus and evaluation set in the stage table.
 
 ### Four-page pilot results

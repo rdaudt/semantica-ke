@@ -7,6 +7,46 @@ from semantica_ke.demo import answer_question, INSUFFICIENT, main
 
 
 class DemoTest(unittest.TestCase):
+    def test_html_report_escapes_text_and_links_web_sources(self):
+        result = {
+            "answer": "Grounded <answer> [1] [2]",
+            "mode_used": "keyword",
+            "sources": [
+                {"citation": 1, "title": "Safety & health", "section": "4.21",
+                 "url": "https://example.org/?a=1&b=2"},
+                {"citation": 2, "title": "Unsafe URL", "section": None,
+                 "url": "javascript:alert(1)"},
+            ],
+        }
+        output = StringIO()
+        with (
+            patch("sys.argv", ["demo", "--format", "html", "--compare", "<question>"]),
+            patch("semantica_ke.demo.answer_question", return_value=result),
+            patch("semantica_ke.demo.answer_without_context", return_value="Direct <answer>"),
+            redirect_stdout(output),
+        ):
+            main()
+
+        report = output.getvalue()
+        self.assertTrue(report.startswith("<!doctype html>"))
+        self.assertIn("&lt;question&gt;", report)
+        self.assertIn("Grounded &lt;answer&gt; [1] [2]", report)
+        self.assertIn("Direct &lt;answer&gt;", report)
+        self.assertIn("keyword", report)
+        self.assertIn('href="https://example.org/?a=1&amp;b=2"', report)
+        self.assertIn("Safety &amp; health", report)
+        self.assertNotIn('href="javascript:', report)
+
+    def test_html_requires_a_question(self):
+        with (
+            patch("sys.argv", ["demo", "--format", "html"]),
+            patch("sys.stderr", new_callable=StringIO) as errors,
+            self.assertRaises(SystemExit) as exit_status,
+        ):
+            main()
+        self.assertEqual(exit_status.exception.code, 2)
+        self.assertIn("--format html requires a question", errors.getvalue())
+
     def test_compare_sends_original_question_to_same_model(self):
         for compare in (False, True):
             with self.subTest(compare=compare):

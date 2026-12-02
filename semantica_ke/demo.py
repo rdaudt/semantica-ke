@@ -1,8 +1,10 @@
 """Ask the local context service a WorkSafeBC question."""
 
 import argparse
+from html import escape
 import json
 import os
+from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
 import requests
@@ -116,6 +118,60 @@ def answer_question(session, base_url, prompt, mode, top_k, key, model):
     return result
 
 
+def render_html(question, result, comparison=None):
+    sources = []
+    for source in result["sources"]:
+        section = f" §{source['section']}" if source["section"] else ""
+        label = escape(source["title"] + section)
+        url = source["url"]
+        try:
+            parsed = urlsplit(url)
+            if parsed.scheme in ("http", "https") and parsed.hostname:
+                label = f'<a href="{escape(url)}">{label}</a>'
+        except ValueError:
+            pass
+        sources.append(f"<li>[{source['citation']}] {label}</li>")
+    source_list = f"<h3>Sources</h3><ul>{''.join(sources)}</ul>" if sources else ""
+    direct = ""
+    if comparison is not None:
+        direct = (
+            "<section><h2>Without retrieved context</h2>"
+            f'<p class="answer">{escape(comparison)}</p></section>'
+        )
+    report = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkSafeBC answer</title>
+<style>
+body {{ font: 1rem/1.6 system-ui, sans-serif; margin: 2rem auto; padding: 0 1rem; max-width: 76rem; }}
+h1, h2, h3 {{ line-height: 1.25; }}
+.answers {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1rem; }}
+section {{ border: 1px solid #b8c4d1; border-radius: .5rem; padding: 1rem; min-width: 0; }}
+.answer {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
+</style>
+</head>
+<body>
+<main>
+<h1>WorkSafeBC answer</h1>
+<p class="answer"><strong>Question</strong><br>{escape(question)}</p>
+<div class="answers">
+<section>
+<h2>With retrieved context</h2>
+<p class="answer">{escape(result["answer"])}</p>
+<p><strong>Retrieval mode</strong> {escape(result["mode_used"])}</p>
+{source_list}
+</section>
+{direct}
+</div>
+</main>
+</body>
+</html>"""
+    # Character references keep the report portable across stdout encodings.
+    return report.encode("ascii", errors="xmlcharrefreplace").decode("ascii")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("question", nargs="?")
@@ -124,10 +180,17 @@ def main():
     parser.add_argument("--top-k", type=int, choices=range(1, 21), default=5)
     parser.add_argument("--model")
     parser.add_argument(
+        "--format", choices=("text", "html"), default="text",
+        help="Output format (HTML requires a single question)",
+    )
+    parser.add_argument(
         "--compare", action="store_true",
         help="Also print an OpenAI answer without retrieved context",
     )
     args = parser.parse_args()
+    html_output = args.format == "html"
+    if html_output and not (args.question or "").strip():
+        parser.error("--format html requires a question")
     load_dotenv()
     model = args.model or os.environ.get("OPENAI_DEMO_MODEL", "gpt-4.1-mini")
     key = os.environ.get("OPENAI_API_KEY")
@@ -146,21 +209,31 @@ def main():
                 parser.exit(1, f"Request failed ({status}).\n")
             except ValueError as error:
                 parser.exit(1, f"{error}\n")
+            if not html_output:
+                if args.compare:
+                    print("With retrieved context")
+                print(f"{result['answer']}\n\nRetrieval: {result['mode_used']}")
+                for source in result["sources"]:
+                    section = f" §{source['section']}" if source["section"] else ""
+                    print(f"[{source['citation']}] {source['title']}{section} — {source['url']}")
+            comparison = None
             if args.compare:
-                print("With retrieved context")
-            print(f"{result['answer']}\n\nRetrieval: {result['mode_used']}")
-            for source in result["sources"]:
-                section = f" §{source['section']}" if source["section"] else ""
-                print(f"[{source['citation']}] {source['title']}{section} — {source['url']}")
-            if args.compare:
-                print("\nWithout retrieved context", flush=True)
+                if not html_output:
+                    print("\nWithout retrieved context", flush=True)
                 try:
-                    print(answer_without_context(session, question, key, model))
+                    comparison = answer_without_context(session, question, key, model)
                 except requests.RequestException as error:
                     status = error.response.status_code if error.response is not None else "network error"
                     parser.exit(1, f"Comparison request failed ({status}).\n")
                 except ValueError as error:
                     parser.exit(1, f"{error}\n")
+                finally:
+                    if html_output:
+                        print(render_html(question, result, comparison))
+                if not html_output:
+                    print(comparison)
+            elif html_output:
+                print(render_html(question, result))
             if args.question is not None:
                 break
 
