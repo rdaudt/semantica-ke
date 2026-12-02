@@ -11,6 +11,7 @@ from .context_api import MODES
 
 
 INSUFFICIENT = "The retrieved WorkSafeBC sources do not provide enough evidence to answer."
+COMPLETIONS_URL = "https://api.openai.com/v1/chat/completions"
 
 
 def request_context(session, base_url, prompt, mode, top_k):
@@ -23,19 +24,43 @@ def request_context(session, base_url, prompt, mode, top_k):
     return response.json()
 
 
+def request_completion(session, key, payload):
+    if not key:
+        raise ValueError("OPENAI_API_KEY is required to generate an answer")
+
+    response = session.post(
+        COMPLETIONS_URL,
+        headers={"Authorization": f"Bearer {key}"},
+        json=payload,
+        timeout=(5, 60),
+    )
+    response.raise_for_status()
+    return response
+
+
+def answer_without_context(session, question, key, model):
+    response = request_completion(session, key, {
+        "model": model,
+        "messages": [{"role": "user", "content": question}],
+    })
+    try:
+        answer = response.json()["choices"][0]["message"]["content"]
+        if isinstance(answer, str) and answer.strip():
+            return answer.strip()
+    except (ValueError, TypeError, KeyError, IndexError):
+        pass
+    raise ValueError("OpenAI returned no text for the comparison answer.")
+
+
 def answer_question(session, base_url, prompt, mode, top_k, key, model):
     context = request_context(session, base_url, prompt, mode, top_k)
     evidence = context["evidence"]
     result = {"answer": INSUFFICIENT, "sources": [], "mode_used": context["mode_used"]}
     if not evidence:
         return result
-    if not key:
-        raise ValueError("OPENAI_API_KEY is required to generate an answer")
 
-    response = session.post(
-        "https://api.openai.com/v1/chat/completions",
-        headers={"Authorization": f"Bearer {key}"},
-        json={
+    response = request_completion(
+        session, key, {
             "model": model,
             "response_format": {"type": "json_object"},
             "messages": [
@@ -52,9 +77,7 @@ def answer_question(session, base_url, prompt, mode, top_k, key, model):
                 {"role": "user", "content": context["augmented_prompt"]},
             ],
         },
-        timeout=(5, 60),
     )
-    response.raise_for_status()
     try:
         content = json.loads(response.json()["choices"][0]["message"]["content"])
         claims = content["claims"]
@@ -100,6 +123,10 @@ def main():
     parser.add_argument("--mode", choices=("auto", *MODES), default="auto")
     parser.add_argument("--top-k", type=int, choices=range(1, 21), default=5)
     parser.add_argument("--model")
+    parser.add_argument(
+        "--compare", action="store_true",
+        help="Also print an OpenAI answer without retrieved context",
+    )
     args = parser.parse_args()
     load_dotenv()
     model = args.model or os.environ.get("OPENAI_DEMO_MODEL", "gpt-4.1-mini")
@@ -119,10 +146,21 @@ def main():
                 parser.exit(1, f"Request failed ({status}).\n")
             except ValueError as error:
                 parser.exit(1, f"{error}\n")
+            if args.compare:
+                print("With retrieved context")
             print(f"{result['answer']}\n\nRetrieval: {result['mode_used']}")
             for source in result["sources"]:
                 section = f" §{source['section']}" if source["section"] else ""
                 print(f"[{source['citation']}] {source['title']}{section} — {source['url']}")
+            if args.compare:
+                print("\nWithout retrieved context", flush=True)
+                try:
+                    print(answer_without_context(session, question, key, model))
+                except requests.RequestException as error:
+                    status = error.response.status_code if error.response is not None else "network error"
+                    parser.exit(1, f"Comparison request failed ({status}).\n")
+                except ValueError as error:
+                    parser.exit(1, f"{error}\n")
             if args.question is not None:
                 break
 

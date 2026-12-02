@@ -1,10 +1,59 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from semantica_ke.demo import answer_question, INSUFFICIENT
+from semantica_ke.demo import answer_question, INSUFFICIENT, main
 
 
 class DemoTest(unittest.TestCase):
+    def test_compare_sends_original_question_to_same_model(self):
+        for compare in (False, True):
+            with self.subTest(compare=compare):
+                question = "What does WorkSafeBC require?"
+                argv = ["demo", "--model", "test-model", question]
+                if compare:
+                    argv.append("--compare")
+                output = StringIO()
+                with (
+                    patch("sys.argv", argv),
+                    patch.dict("os.environ", {"OPENAI_API_KEY": "test-key"}),
+                    patch("semantica_ke.demo.requests.Session") as session_factory,
+                    redirect_stdout(output),
+                ):
+                    post = session_factory.return_value.__enter__.return_value.post
+                    context, grounded, direct = Mock(), Mock(), Mock()
+                    context.json.return_value = {
+                        "evidence": [{"title": "WorkSafeBC", "url": "https://example.org"}],
+                        "mode_used": "keyword",
+                        "augmented_prompt": "Question with retrieved evidence",
+                    }
+                    grounded.json.return_value = {"choices": [{"message": {"content":
+                        '{"claims":[{"text":"Grounded answer.","citations":[1]}]}'
+                    }}]}
+                    direct.json.return_value = {
+                        "choices": [{"message": {"content": "Direct answer."}}]
+                    }
+                    post.side_effect = [context, grounded, direct]
+                    main()
+
+                displayed = output.getvalue()
+                self.assertIn("Grounded answer. [1]", displayed)
+                self.assertIn("[1] WorkSafeBC", displayed)
+                self.assertIn("Retrieval: keyword", displayed)
+                self.assertEqual(post.call_count, 3 if compare else 2)
+                if compare:
+                    _, grounded_call, direct_call = post.call_args_list
+                    self.assertEqual(direct_call.args, grounded_call.args)
+                    self.assertEqual(direct_call.kwargs["json"], {
+                        "model": "test-model",
+                        "messages": [{"role": "user", "content": question}],
+                    })
+                    self.assertLess(displayed.index("Grounded answer."), displayed.index("Direct answer."))
+                    self.assertIn("Without retrieved context", displayed)
+                else:
+                    self.assertNotIn("Direct answer.", displayed)
+
     def test_same_page_and_section_share_a_display_citation(self):
         session = Mock()
         context, model = Mock(), Mock()

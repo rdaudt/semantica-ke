@@ -81,6 +81,8 @@ rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.evaluate --cases tests/f
 
 Omit the question to start an interactive session. The demo uses `OPENAI_API_KEY` and defaults to `gpt-4.1-mini`. Set `OPENAI_DEMO_MODEL` or pass `--model` to override it. The demo sends the augmented prompt to OpenAI and resolves returned citation numbers against the context API's evidence. It reports insufficient evidence when the API returns no excerpts or the model returns no valid citations.
 
+Add `--compare` to show a second answer for each question. The demo prints the grounded response first, then sends the original question directly to the same OpenAI model and prints the reply under **Without retrieved context**.
+
 The six-question pilot set covers lookup, paraphrase, a comparison requiring two passages, and a question outside the corpus. It matches expected provisions and excerpt phrases against five retrieved chunks. It reports per-case misses, latency, routing, and graph hops. The outside-corpus case is excluded from recall and is tracked separately. This pilot uses the current four-page snapshot. Stage 4 acceptance requires the larger reviewed corpus and evaluation set in the stage table.
 
 ### Four-page pilot results
