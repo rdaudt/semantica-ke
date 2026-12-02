@@ -1,0 +1,41 @@
+[
+  {
+    "id": "working-alone-section",
+    "category": "lookup",
+    "prompt": "What does OHS Regulation section 4.21 require for checking someone working alone?",
+    "expected": [{"section": "4.21", "text": "develop and implement a written procedure"}]
+  },
+  {
+    "id": "first-aid-review",
+    "category": "lookup",
+    "prompt": "When must an employer review and update the first aid assessment under 3.16(3)?",
+    "expected": [{"section": "3.16", "text": "within 12 months after the previous assessment or review"}]
+  },
+  {
+    "id": "unsafe-work",
+    "category": "paraphrase",
+    "prompt": "Who should a worker tell after declining a task because they believe it could hurt someone?",
+    "expected": [{"section": "3.12", "text": "supervisor or employer"}]
+  },
+  {
+    "id": "msi-controls",
+    "category": "paraphrase",
+    "prompt": "When can protective gear take the place of engineering or administrative measures for musculoskeletal injury?",
+    "expected": [{"section": "4.50", "text": "those controls are not practicable"}]
+  },
+  {
+    "id": "employer-duties",
+    "category": "multi-hop",
+    "prompt": "Compare the employer's written first aid assessment duty with its written procedure duty for checking a worker in isolation.",
+    "expected": [
+      {"section": "3.16", "text": "prepare a written assessment"},
+      {"section": "4.21", "text": "develop and implement a written procedure"}
+    ]
+  },
+  {
+    "id": "outside-corpus",
+    "category": "insufficient-evidence",
+    "prompt": "What are the physical dimensions of the James Webb Space Telescope primary mirror?",
+    "expected": []
+  }
+]

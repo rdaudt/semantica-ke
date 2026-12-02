@@ -68,6 +68,33 @@ rtk proxy .\.venv\Scripts\python.exe -B -m uvicorn semantica_ke.context_api:app 
 
 The response contains the original prompt with cited excerpts appended, the selected mode, the snapshot ID, and structured evidence. Graph paths identify the predicate and traversal direction for each hop. `auto` sends the prompt to OpenAI and falls back to hybrid on routing failure. Set `OPENAI_ROUTER_MODEL` to override the default `gpt-4.1-mini`. Explicit modes run locally. Set `SEMANTICA_KB_ROOT` to serve a different published run root. Restart the server after publishing a new snapshot.
 
+## Run the terminal demo and pilot evaluation
+
+With the local API running:
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.demo --mode keyword "What written procedure does OHS Regulation section 4.21 require for working alone?"
+rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.evaluate --cases tests/fixtures/ohs-pilot-evaluation.json --output .venv/ohs-stage4/pilot.json
+```
+
+Omit the question to start an interactive session. The demo uses `OPENAI_API_KEY` and defaults to `gpt-4.1-mini`. Set `OPENAI_DEMO_MODEL` or pass `--model` to override it. The demo sends the augmented prompt to OpenAI and resolves returned citation numbers against the context API's evidence. It reports insufficient evidence when the API returns no excerpts or the model returns no valid citations.
+
+The six-question pilot set covers lookup, paraphrase, a comparison requiring two passages, and a question outside the corpus. It matches expected provisions and excerpt phrases against five retrieved chunks. It reports per-case misses, latency, routing, and graph hops. The outside-corpus case is excluded from recall and is tracked separately. This pilot uses the current four-page snapshot. Stage 4 acceptance requires the larger reviewed corpus and evaluation set in the stage table.
+
+### Four-page pilot results
+
+The run used snapshot `83ba8258a02c` and five answerable questions for recall. Latency is the mean client-observed time for all six requests per mode, including the router call in auto mode. It excludes answer generation.
+
+| Mode | Mean evidence recall@5 | Mean latency |
+|---|---:|---:|
+| Keyword | 0.70 | 6.3 ms |
+| Semantic | 0.70 | 23.8 ms |
+| Graph | 0.40 | 3.7 ms |
+| Hybrid | 0.80 | 25.4 ms |
+| Auto | 0.90 | 1,263 ms |
+
+Auto chose keyword five times and semantic once, for the unsafe-work paraphrase. Keyword missed that paraphrase when forced. Semantic and hybrid missed the ergonomics control passage. Graph retrieved both passages for the employer-duty comparison but missed the working-alone lookup, the unsafe-work paraphrase, and the ergonomics control question. Keyword, semantic, hybrid, and auto returned excerpts for the outside-corpus question.
+
 ## Later releases
 
 - **Temporal retrieval.** Add effective and superseded dates with source provenance and an optional as-of query. Test historical, current, and unknown-date cases. Record fetch time separately.
