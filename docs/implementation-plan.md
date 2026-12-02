@@ -54,6 +54,20 @@ rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.snapshot --source .venv/
 
 The snapshot uses local BGE small embeddings, Semantica ContextGraph, and FAISS. It includes normalized development and ergonomics chunks for retrieval, with graph edges limited to approved facts. The command verifies graph and index reload before publication. Use `--root` to run against an isolated directory when testing archival.
 
+## Run the local context API
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m uvicorn semantica_ke.context_api:app --host 127.0.0.1 --port 8000
+```
+
+`GET /health` returns readiness and the loaded snapshot ID. `POST /v1/context` accepts a JSON object containing `prompt`, optional `mode`, and optional `top_k`. For example:
+
+```json
+{"prompt":"What does section 4.21 say about working alone?","mode":"keyword","top_k":3}
+```
+
+The response contains the original prompt with cited excerpts appended, the selected mode, the snapshot ID, and structured evidence. Graph paths identify the predicate and traversal direction for each hop. `auto` sends the prompt to OpenAI and falls back to hybrid on routing failure. Set `OPENAI_ROUTER_MODEL` to override the default `gpt-4.1-mini`. Explicit modes run locally. Set `SEMANTICA_KB_ROOT` to serve a different published run root. Restart the server after publishing a new snapshot.
+
 ## Later releases
 
 - **Temporal retrieval.** Add effective and superseded dates with source provenance and an optional as-of query. Test historical, current, and unknown-date cases. Record fetch time separately.
