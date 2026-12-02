@@ -1,0 +1,340 @@
+{
+  "pages": [
+    {
+      "url": "https://www.worksafebc.com/en/about-us/careers",
+      "section": "about-us",
+      "split": "development",
+      "content_hash": "d1db75e5e917dede2dd3d09fa4d75cb50a7a74bf419f2fe4e31ac08ca5231e39"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/about-us/data-insights",
+      "section": "about-us",
+      "split": "development",
+      "content_hash": "d0391fe2afeb7f4cd461c494da39b4c7948799cf62e7280e3482914194004771"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/about-us/doing-business-with-worksafebc",
+      "section": "about-us",
+      "split": "development",
+      "content_hash": "0d62ae687511bfdaef9688a4b2acaeb629e7c6dc4be212dfa44e9f24138b0322"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/about-us/fairness-privacy",
+      "section": "about-us",
+      "split": "holdout",
+      "content_hash": "2ff071d4cee46a57143b172337dc438699e3f60699bc4f10bb137c64becac09a"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/claims/benefits-services",
+      "section": "claims",
+      "split": "development",
+      "content_hash": "1d11c5121d87bf90880242e6706d25b9b485248f42cf6f52f233997e1c5014af"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/claims/manage-claim",
+      "section": "claims",
+      "split": "development",
+      "content_hash": "533d67adfcb94ba5ad816e36ef9ee7b6a9672db4fba9cbc3228efe92cd0f907f"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/claims/report-workplace-injury-illness",
+      "section": "claims",
+      "split": "development",
+      "content_hash": "bb049b9ec1763aef45e88e25c440c7229cda28c65b2deb7ce9d503b773b1d03d"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/claims/return-to-work",
+      "section": "claims",
+      "split": "holdout",
+      "content_hash": "be078a2e4ebc704398d2c8e63e11f8f96d62556eb7e3fa36c4ece191dbecdc6e"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/contact-us/departments-and-services",
+      "section": "contact-us",
+      "split": "development",
+      "content_hash": "4a8bc27050e17b834709b371db4ac999cc3c5f1a7fcbb8e22c2b8ddbabf942af"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/contact-us/departments-and-services/certification-services",
+      "section": "contact-us",
+      "split": "development",
+      "content_hash": "faa4adad9b10378111baccfa4b26895dc0377750f60db75151bb182f78bdde0c"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/contact-us/office-locations",
+      "section": "contact-us",
+      "split": "development",
+      "content_hash": "81ba8b2db953b3ccadcde464ed55ec9ac17c37d47a9a72e3ffe8f4846ccffe64"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/contact-us/related-organizations",
+      "section": "contact-us",
+      "split": "holdout",
+      "content_hash": "aa068820dbb4fb6a41bb77267f8e9142026686d729a7ffa91a2398b4a1c39005"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/covid-19/claims",
+      "section": "covid-19",
+      "split": "development",
+      "content_hash": "9e65a97283ba1a969cf7cbfa94e4ca7f09a1cefb26162888d5c369b5b7e41595"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/covid-19/claims/covid-19-claims-by-industry-sector",
+      "section": "covid-19",
+      "split": "development",
+      "content_hash": "957593d7584c1a35a07b09e7b2ed5a5c3797baf0193c7c8d42049e225a9c2e1b"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/covid-19/covid-19-prevention",
+      "section": "covid-19",
+      "split": "holdout",
+      "content_hash": "332b788d14f1de70ae665aaf39b352e142021933bb1a95f88f55daa585f9c5dd"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-employers/just-for-you",
+      "section": "for-employers",
+      "split": "development",
+      "content_hash": "55ded50a5d1d28a3f0a2e1914b873130d88cbdfe1719275c42c5c6147fbe6e05"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-employers/just-for-you/employers-advisers",
+      "section": "for-employers",
+      "split": "development",
+      "content_hash": "c610b9e3a523aa28e7ba1b705614f96151f494d5d707c1cda8cf1ef8a1da1782"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-employers/just-for-you/hire-a-worker",
+      "section": "for-employers",
+      "split": "development",
+      "content_hash": "8cfc0d25bdf0b148f404e238d01512dc68dc02dc2cbc3dc50330840749b00163"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-employers/small-businesses",
+      "section": "for-employers",
+      "split": "holdout",
+      "content_hash": "e5eefb457b078dac0edd974131028bd5694ebb33146e5da4544b4e799092c955"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-workers/just-for-you",
+      "section": "for-workers",
+      "split": "development",
+      "content_hash": "3ba63c70c13b192ea7a608cea24225c6ac08f76b7575166552d653472564e3fb"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-workers/just-for-you/prohibited-action-complaints",
+      "section": "for-workers",
+      "split": "development",
+      "content_hash": "5c557cc405361b81b2127654fbed1641eb5f293c08651f53070cfc797034486e"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-workers/just-for-you/witness-traumatic-workplace-incident",
+      "section": "for-workers",
+      "split": "development",
+      "content_hash": "dd3ae0df79869ccb8d1910532f598bbb98db45bb0ae1699acd96409242d2c6d5"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/for-workers/just-for-you/workers-advisers",
+      "section": "for-workers",
+      "split": "holdout",
+      "content_hash": "bc7f86dc551e79cb82f4c1af6efdfd013af7889e9b864c0f816fb1ec30e5a43e"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-care-providers/a-z-topics",
+      "section": "health-care-providers",
+      "split": "development",
+      "content_hash": "9406ad5cc0b2c4626a4069846f20d92569339f1a9af7635b7f8d86f1ecef5ed3"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-care-providers/billing-and-reporting",
+      "section": "health-care-providers",
+      "split": "development",
+      "content_hash": "a56ea9d53f169e616de8310529fb75c0ee20f6219f3b0fbc7315c1f4646d1281"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-care-providers/provider-types",
+      "section": "health-care-providers",
+      "split": "development",
+      "content_hash": "d7db3a2744f81e28f74ad8489a418cd594b535633be5928e8cc5c66c00b7ab25"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-care-providers/rehabilitation",
+      "section": "health-care-providers",
+      "split": "holdout",
+      "content_hash": "7ea5242ae6a90d63b203c20508b887a15356f80b71976e193833285b473247ff"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-safety/a-z-topics",
+      "section": "health-safety",
+      "split": "development",
+      "content_hash": "d6dcf47789cd9c45d94bac087905eb0626915f6520272df7159a5484940526db"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-safety/create-manage",
+      "section": "health-safety",
+      "split": "development",
+      "content_hash": "6878d969bbf9f84d36defd7b10b790c56d8824c7f8b444c1895f6baebddaa005"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-safety/education-training-certification",
+      "section": "health-safety",
+      "split": "development",
+      "content_hash": "1bdced1bdfc12e6c2cdcdaa4d03caba21a517cf6666abb70ec8b1888c2cbd6bc"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/health-safety/first-aid",
+      "section": "health-safety",
+      "split": "holdout",
+      "content_hash": "c06ba605edea21863cb760c84d07902af80f99a7e17aa6701b2415dbb0f0f17d"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/insurance/apply-for-coverage",
+      "section": "insurance",
+      "split": "development",
+      "content_hash": "281f5a9e9f0863ae82ecc353ebab36972f2bcb268cce1ee18d74388d4c59d293"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/insurance/know-coverage-costs",
+      "section": "insurance",
+      "split": "development",
+      "content_hash": "c54ebfa73398499f71b45d9ec2ca4df54fd2d1d3bbf483a1b484636533fb3f56"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/insurance/manage-account",
+      "section": "insurance",
+      "split": "development",
+      "content_hash": "e5e10c4d4170246f4b055bfd2cdf2cf2f7972a49b3d8ba6cf52f65fdd5fcf0b9"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/insurance/need-coverage",
+      "section": "insurance",
+      "split": "holdout",
+      "content_hash": "df9c2ffac1682090ad60de45226daff4e919eaef272fbc73678d87188ce437a8"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/claims-rehabilitation",
+      "section": "law-policy",
+      "split": "development",
+      "content_hash": "c90cb621720d90af7de4b90b07f6eee92d0bc1a32f685bcae36973335e4566fb"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/insurance-assessments",
+      "section": "law-policy",
+      "split": "development",
+      "content_hash": "d186e35be4155d0d61cbb1e4b3acd667488f9eed26d216047ca13ba008d61533"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/law-and-policy-archives",
+      "section": "law-policy",
+      "split": "development",
+      "content_hash": "a3117c1c885de06d1d9940e5d50fe668c2f71424d5f70d4ab60e11ba9865450b"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/learn-about-law-policy",
+      "section": "law-policy",
+      "split": "holdout",
+      "content_hash": "9af33b1585589de4c00d5c9855afe18e7244974df77f1cbfdddd23276eb7e547"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/legal/copyright-and-trademark",
+      "section": "legal",
+      "split": "development",
+      "content_hash": "0fd1913ebc2575645d2bd6feb5d6e0a1a9c5f0b3f7b061bab712cd4349d158ee"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/legal/standards-conduct-practice-procedure-before-worksafebc",
+      "section": "legal",
+      "split": "development",
+      "content_hash": "d89216449feed860d80e24ca57104679ed4abf908760310e111ec09c11a107f2"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/legal/terms-of-use",
+      "section": "legal",
+      "split": "holdout",
+      "content_hash": "5d12984521c324d31cf5e565b49c7b0c6cc67a3fca81404d353294d1f4ac17b3"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/locales/chinese-simplified",
+      "section": "locales",
+      "split": "development",
+      "content_hash": "2b81001d41cfb132cf7eda7b5bb32d32b0dda3025b8ea1477ae28f01de09483e"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/resources/share-a-link",
+      "section": "resources",
+      "split": "development",
+      "content_hash": "a4cd12a2e70e0da534252cef1203ad2ccb219e4a2b096dcd6bef1d86d411705f"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/resources/share-a-link/confirmation",
+      "section": "resources",
+      "split": "holdout",
+      "content_hash": "1cf902ca03f965a0c5d31c52eb51f99c17f69ab966c34559c35a473a1fa5537f"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/review-appeal/after-submit-review",
+      "section": "review-appeal",
+      "split": "development",
+      "content_hash": "749532cf89474f33318992417eb4ad2bff910b545f7bfe37e34ffce7abb579d8"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/review-appeal/check-status",
+      "section": "review-appeal",
+      "split": "development",
+      "content_hash": "cd4d73871a8523f6262f90ab1721379436b887ce97be5e5b7345e4abd71a86d5"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/review-appeal/search-past-decisions",
+      "section": "review-appeal",
+      "split": "development",
+      "content_hash": "c79ea18a3651ed20ec07731e7e54b41eb3236f062e90707110c099895e22fd0e"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/review-appeal/statistics",
+      "section": "review-appeal",
+      "split": "holdout",
+      "content_hash": "59ef987a40c2ae1e3184596a6aaa12375f44b3d389a3e51be5dc33c94113aaf1"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/vocational-rehabilitation-providers/assessment-services",
+      "section": "vocational-rehabilitation-providers",
+      "split": "development",
+      "content_hash": "3dbe9c6668078d0164fd5ceed1f9be44fd9962dcc7f843d652378982f317aee7"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/vocational-rehabilitation-providers/basics-working-worksafebc",
+      "section": "vocational-rehabilitation-providers",
+      "split": "development",
+      "content_hash": "637f891b41ad5c78dfb3dd1eaf866517b2a24679ec629fa3ef4d4deace30ec81"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/vocational-rehabilitation-providers/invoicing-payment",
+      "section": "vocational-rehabilitation-providers",
+      "split": "development",
+      "content_hash": "f5909def4055c4518058291a9f1ae8c27459c0256f4b4956d61966bb005ae209"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/vocational-rehabilitation-providers/job-search-support-services",
+      "section": "vocational-rehabilitation-providers",
+      "split": "holdout",
+      "content_hash": "2ba151831c4acf2b0bd75ee1855d342e46be1a0ceb8d1b706715963424e9c746"
+    }
+  ],
+  "authority_pages": [
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/occupational-health-safety/searchable-ohs-regulation/ohs-regulation/part-03-rights-and-responsibilities",
+      "content_hash": "ca3f5658925e02950f564bbeb10b216e0b4a55dc60710320c9470696d63a7f3b"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/occupational-health-safety/searchable-ohs-regulation/ohs-regulation/part-04-general-conditions",
+      "content_hash": "be0827aae0a2b0b1123d49639a162790788ffe6d08ac994761284a328275485f"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/occupational-health-safety/searchable-ohs-regulation/ohs-guidelines/guidelines-part-03",
+      "content_hash": "56a43ff79c2f37f2a4ea143b3082fbf6529c3ca159635b812afaf37482229af2"
+    },
+    {
+      "url": "https://www.worksafebc.com/en/law-policy/occupational-health-safety/searchable-ohs-regulation/ohs-guidelines/guidelines-part-04",
+      "content_hash": "7a2e3f77901d4104525f3d6b6ed6deba2d0f256e4225075338c420a3c19234c7"
+    }
+  ]
+}
