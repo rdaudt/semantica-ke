@@ -44,6 +44,8 @@ The output directory receives `documents.jsonl` and `crawl-ledger.jsonl`. The li
 
 ## Build and publish the reviewed OHS snapshot
 
+See [Pipeline run files](pipeline-run-files.md) for the published layout, file schemas, and provenance joins.
+
 Create a review JSON with a reviewer label, SHA-256 checksums of the candidate JSONL files, and one reasoned decision per `needs_review` row keyed by filename and one-based line number. The publisher rechecks approved facts against the saved corpus and ontology. The first report contains the review decisions, approved facts, candidate files, and counts. This is the pilot report format.
 
 ```powershell
