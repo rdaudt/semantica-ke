@@ -42,6 +42,16 @@ rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.ingestion --limit 10 --o
 
 The output directory receives `documents.jsonl` and `crawl-ledger.jsonl`. The limit counts page fetch attempts. Sitemap discovery continues so the ledger can record eligible pages deferred by the limit. For this adapter, English pages are discovered under `/en`. All ASHX URLs are excluded before fetching.
 
+## Build and publish the reviewed OHS snapshot
+
+Create a review JSON with a reviewer label, SHA-256 checksums of the candidate JSONL files, and one reasoned decision per `needs_review` row keyed by filename and one-based line number. The publisher rechecks approved facts against the saved corpus and ontology. The first report contains the review decisions, approved facts, candidate files, and counts. This is the pilot report format.
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m semantica_ke.snapshot --source .venv/ohs-quote-aware --review .venv/ohs-quote-aware/review.json --embedding-cache .venv/embedding-cache
+```
+
+The snapshot uses local BGE small embeddings, Semantica ContextGraph, and FAISS. It includes normalized development and ergonomics chunks for retrieval, with graph edges limited to approved facts. The command verifies graph and index reload before publication. Use `--root` to run against an isolated directory when testing archival.
+
 ## Later releases
 
 - **Temporal retrieval.** Add effective and superseded dates with source provenance and an optional as-of query. Test historical, current, and unknown-date cases. Record fetch time separately.
