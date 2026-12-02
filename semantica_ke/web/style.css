@@ -1,0 +1,37 @@
+:root { color-scheme: dark; font: 16px/1.5 system-ui,sans-serif; background: #10141e; color: #f2f4fb; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { padding: 1.1rem 3vw; display: flex; gap: 1.5rem; border-bottom: 1px solid #35405a; color: #b4c1da; }
+header strong { color: #78ead8; letter-spacing: .13em; }
+main { padding: 1.5rem 3vw; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 1.25rem; align-items: start; }
+section { padding: 1.25rem; background: #191f2f; border: 1px solid #35405a; border-radius: 1rem; overflow-wrap: anywhere; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1, h2 { font-size: 1.25rem; }
+h3 { font-size: 1rem; }
+label, [role=status] { color: #b4c1da; }
+label { display: block; font-size: .85rem; }
+form { margin-top: 1rem; }
+input:not([type=checkbox]), textarea, select { display: block; width: 100%; padding: .65rem; margin: .25rem 0 .65rem; }
+input, textarea, select, button { background: #121827; color: inherit; border: 1px solid #53617c; border-radius: .45rem; font: inherit; }
+textarea { resize: vertical; }
+button { cursor: pointer; padding: .4rem .75rem; }
+button:hover { border-color: #78ead8; }
+:focus-visible { outline: 2px solid #78ead8; outline-offset: 2px; }
+button[type=submit] { background: #78ead8; color: #112425; font-weight: 700; }
+.bar { display: flex; gap: .55rem; align-items: center; flex-wrap: wrap; margin-bottom: .7rem; }
+.bar h1, .bar h2, form .bar label { margin-right: auto; }
+.options { display: grid; grid-template-columns: 1fr 4.5rem 1fr; gap: .65rem; }
+#graph { height: clamp(23rem, 59vh, 52rem); border-radius: .6rem; background: radial-gradient(circle at center, #222c46, #101522 75%); }
+.legend { display: flex; gap: .85rem; flex-wrap: wrap; margin-top: .65rem; font-size: .82rem; }
+.legend span:nth-child(1), a { color: #78ead8; }
+.legend span:nth-child(2) { color: #bba7ff; }
+.legend span:nth-child(3) { color: #81baff; }
+.legend span:nth-child(4), #route { color: #ffd58a; }
+#matches { max-height: 12rem; overflow: auto; list-style: none; padding: 0; }
+#matches button { width: 100%; text-align: left; margin-bottom: .2rem; }
+#answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .8rem; }
+article, details { border: 1px solid #35405a; border-radius: .55rem; padding: .75rem; margin-bottom: .6rem; }
+article p { white-space: pre-wrap; }
+summary { cursor: pointer; }
+.citation { color: #78ead8; border: 0; padding: 0 .2rem; }
+@media (max-width: 850px) { main { grid-template-columns: 1fr; } }

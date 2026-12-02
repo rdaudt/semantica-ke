@@ -56,6 +56,9 @@ def answer_without_context(session, question, key, model):
 
 def answer_question(session, base_url, prompt, mode, top_k, key, model):
     context = request_context(session, base_url, prompt, mode, top_k)
+    return synthesize_answer(session, context, key, model)
+
+def synthesize_answer(session, context, key, model, *, citation_evidence=None):
     evidence = context["evidence"]
     result = {"answer": INSUFFICIENT, "sources": [], "mode_used": context["mode_used"]}
     if not evidence:
@@ -89,6 +92,7 @@ def answer_question(session, base_url, prompt, mode, top_k, key, model):
         return result
     lines = []
     citations = {}
+    evidence_by_citation = {}
     for claim in claims:
         if not isinstance(claim, dict):
             return result
@@ -111,10 +115,13 @@ def answer_question(session, base_url, prompt, mode, top_k, key, model):
                     "section": source.get("section"),
                 }
             display_numbers[citations[identity]["citation"]] = None
+            evidence_by_citation.setdefault(citations[identity]["citation"], {})[index] = None
         markers = " ".join(f"[{index}]" for index in display_numbers)
         lines.append(f"{text.strip()} {markers}")
     result["answer"] = "\n".join(lines)
     result["sources"] = list(citations.values())
+    if citation_evidence is not None:
+        citation_evidence.update({number: list(indices) for number, indices in evidence_by_citation.items()})
     return result
 
 

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semantica KE · WorkSafeBC</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<script defer src="/cytoscape.min.js"></script><script defer src="/app.js"></script></head>
+<body><header><strong>SEMANTICA / KE</strong> WorkSafeBC Knowledge Explorer</header>
+<main>
+<section><h2>Ask WorkSafeBC</h2><form id="ask">
+<label for="prompt">Question</label><textarea id="prompt" name="prompt" maxlength="20000" rows="3" required placeholder="What does WorkSafeBC require for working alone?"></textarea>
+<div class="options"><label>Retrieval<select name="mode"><option value="auto">Auto</option><option value="keyword">Keyword</option><option value="semantic">Semantic</option><option value="graph">Graph</option><option value="hybrid">Hybrid</option></select></label>
+<label>Top-k<input name="top_k" type="number" min="1" max="20" value="5" required></label><label>Model<input name="model" maxlength="200" placeholder="Default"></label></div>
+<div class="bar"><label><input name="compare" type="checkbox"> Compare answers</label><button type="submit">Ask ↗</button></div></form>
+<p id="ask-status" role="status"></p>
+<div id="result" hidden><div class="bar"><h2>Answer</h2><span id="route"></span></div><div id="answers"></div>
+<div class="bar"><button id="text-download">Download text</button><button id="html-download">Download HTML</button></div>
+<div class="bar"><h2>Retrieved evidence</h2><button id="all-paths">Show all paths</button></div><div id="evidence"></div></div>
+</section>
+<section><div class="bar"><h1>Knowledge graph</h1><button id="fit">Fit graph</button><button id="reset">Reset view</button></div>
+<label for="search">Search nodes and relationships</label><input id="search" type="search" placeholder="Employer, action, or section number">
+<ul id="matches" aria-label="Graph search results" hidden></ul>
+<div id="graph" role="img" aria-label="Knowledge graph. Use the search results to explore with the keyboard."></div>
+<div class="legend"><span>● Workplace role</span><span>■ Statement</span><span>◆ Action</span><span>━ Evidence path</span></div>
+<p id="graph-status" role="status"></p><div id="inspector"></div></section>
+</main></body></html>

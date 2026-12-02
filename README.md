@@ -36,6 +36,34 @@ rtk proxy .\.venv\Scripts\python.exe -B -m uvicorn semantica_ke.context_api:app 
 
 `GET /health` reports readiness and the loaded snapshot ID. `POST /v1/context` accepts a prompt, retrieval mode, and result limit. It returns the retrieved excerpts and an augmented prompt. See the [Context API reference](docs/context-api.md) for request examples, response fields, and configuration.
 
+## Run the browser demo
+
+Start the Context API and the browser companion in separate PowerShell windows
+from the project root. Both use the same `SEMANTICA_KB_ROOT` and the existing
+`OPENAI_API_KEY` configuration.
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m uvicorn semantica_ke.context_api:app --host 127.0.0.1 --port 8000
+```
+
+```powershell
+rtk proxy .\.venv\Scripts\python.exe -B -m uvicorn semantica_ke.web_demo:app --host 127.0.0.1 --port 8001
+```
+
+Open [the local demo](http://127.0.0.1:8001). If the Context API runs on a
+different port, set `SEMANTICA_CONTEXT_URL` before starting the companion.
+Restart both services after publishing a new snapshot.
+
+- **Graph, top-k 5:** “What does the employer need to do when workers work alone?”
+- **Hybrid, top-k 20:** “In addition to checks at regular intervals, a check at the end of the work shift must be done.”
+
+Click a citation to open its supporting excerpts, or search the graph for
+“employer” or “G4.21”. Evidence paths reflect the paths returned with the
+ranked excerpts. When a path cannot be uniquely placed on the graph, its
+steps remain available in the evidence card.
+
+The browser bundles Cytoscape.js 3.33.1 under its included MIT license.
+
 ## Use the terminal client
 
 With the API running, ask a question from a second PowerShell session in the repository root.
